@@ -4,6 +4,15 @@ Turns a year of trips into an animated map video: satellite imagery, a route per
 colour, a running km counter, a flag for every country you stop in, and a flash of the country
 each time the route crosses a border.
 
+## Two ways to use it
+
+- **On the command line:** the Python tool described below. Better for large or repeated renders.
+- **WIP (video quality is not very good): In the browser:** <https://puckoland.github.io/travel-anim/> – choose your Timeline export, fix the detected
+  trips in a map editor, preview, and download the MP4. Nothing to install, and the Timeline file never leaves
+  your device. Needs a current Chrome, Edge or Safari to create the video file.
+
+Both read and write the same trips file, so you can draft in one and render in the other.
+
 ## Requirements
 
 - Python 3.9+ with `Pillow` and `pycairo` (`pip install -r requirements.txt`)
