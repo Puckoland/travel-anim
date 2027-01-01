@@ -1,0 +1,2 @@
+Pillow>=9.0
+pycairo>=1.20

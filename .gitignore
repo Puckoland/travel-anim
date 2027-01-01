@@ -1,0 +1,13 @@
+# personal data: location history, your own trip files and rendered output
+data/
+output/
+# safety net for the same kinds of file left elsewhere
+*.json
+!example-trips.json
+*.mp4
+*.jpg
+*.png
+
+__pycache__/
+*.pyc
+.venv/
