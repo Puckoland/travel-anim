@@ -1,0 +1,57 @@
+{
+ "title": "MY 2027 TRAVELS",
+ "year": 2027,
+ "duration": 30,
+ "home": {"name": "Vienna", "label": "Vienna, Austria", "lat": 48.2082, "lon": 16.3738},
+ "trips": [
+  {
+   "name": "Lisbon & Porto",
+   "dates": "12 – 18 Mar",
+   "color": "#FFC107",
+   "stops": [
+    {"name": "Vienna Airport", "lat": 48.118, "lon": 16.566, "by": "road", "label": false},
+    {"name": "Lisbon", "lat": 38.7223, "lon": -9.1393, "by": "flight"},
+    {"name": "Coimbra", "lat": 40.2033, "lon": -8.4103, "by": "road"},
+    {"name": "Porto", "lat": 41.1579, "lon": -8.6291, "by": "road"},
+    {"name": "Vienna Airport", "lat": 48.118, "lon": 16.566, "by": "flight", "label": false},
+    {"name": "Vienna", "lat": 48.2082, "lon": 16.3738, "by": "road", "label": false}
+   ]
+  },
+  {
+   "name": "Croatia road trip",
+   "dates": "2 – 11 Jun",
+   "color": "#00E5FF",
+   "stops": [
+    {"name": "Zagreb", "lat": 45.815, "lon": 15.9819, "by": "road"},
+    {"name": "Split", "lat": 43.5081, "lon": 16.4402, "by": "road"},
+    {"name": "Dubrovnik", "lat": 42.6507, "lon": 18.0944, "by": "road"},
+    {"name": "Vienna", "lat": 48.2082, "lon": 16.3738, "by": "road", "label": false}
+   ]
+  },
+  {
+   "name": "Stockholm & Helsinki",
+   "dates": "20 – 26 Aug",
+   "color": "#69F0AE",
+   "stops": [
+    {"name": "Vienna Airport", "lat": 48.118, "lon": 16.566, "by": "road", "label": false},
+    {"name": "Stockholm", "lat": 59.3293, "lon": 18.0686, "by": "flight"},
+    {"name": "Helsinki", "lat": 60.1699, "lon": 24.9384, "by": "ferry"},
+    {"name": "Vienna Airport", "lat": 48.118, "lon": 16.566, "by": "flight", "label": false},
+    {"name": "Vienna", "lat": 48.2082, "lon": 16.3738, "by": "road", "label": false}
+   ]
+  },
+  {
+   "name": "Japan",
+   "dates": "3 – 17 Nov",
+   "color": "#FF4FD8",
+   "stops": [
+    {"name": "Vienna Airport", "lat": 48.118, "lon": 16.566, "by": "road", "label": false},
+    {"name": "Tokyo", "lat": 35.6812, "lon": 139.7671, "by": "flight"},
+    {"name": "Kyoto", "lat": 35.0116, "lon": 135.7681, "by": "road"},
+    {"name": "Osaka", "lat": 34.6937, "lon": 135.5023, "by": "road"},
+    {"name": "Vienna Airport", "lat": 48.118, "lon": 16.566, "by": "flight", "label": false},
+    {"name": "Vienna", "lat": 48.2082, "lon": 16.3738, "by": "road", "label": false}
+   ]
+  }
+ ]
+}

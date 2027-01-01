@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>travelanim – animate a year of travel</title>
+<meta name="description" content="Turn your Google Maps Timeline into an animated map video of your year. Runs entirely in your browser.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%230b1018'/%3E%3Cpath d='M6 21 Q16 2 26 21' fill='none' stroke='%234d9bff' stroke-width='3' stroke-dasharray='4 3'/%3E%3Ccircle cx='6' cy='21' r='3' fill='%23fff'/%3E%3Ccircle cx='26' cy='21' r='3' fill='%23ffc107'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>travelanim</h1>
+  <p class="lead">Turn a year of trips into an animated map video: a route per trip, a km counter, and a flag for every country you stop in.</p>
+  <p class="note">Everything runs in your browser. Your Timeline file is read on this device and is never uploaded.
+    <a href="#about">What does leave the browser?</a></p>
+</header>
+
+<main>
+<section id="start">
+  <h2><span class="step">1</span> Start</h2>
+  <div class="cards">
+    <div class="card">
+      <h3>From Google Maps Timeline</h3>
+      <p>Choose the <code>Timeline.json</code> exported from the Google Maps app.</p>
+      <label class="btn"><input type="file" id="tlFile" accept=".json,application/json" hidden>Choose Timeline.json</label>
+      <span id="tlName" class="muted"></span>
+      <div id="tlOptions" hidden>
+        <div class="row">
+          <label>Year <select id="tlYear"></select></label>
+          <label>Ignore trips closer than <input id="tlMinKm" type="number" min="0" step="10" value="100"> km</label>
+        </div>
+        <label class="wide">Leave out trips that only visit these countries
+          <input id="tlSkip" type="text" placeholder="two-letter codes, e.g. sk, at" autocomplete="off"></label>
+        <button id="tlDetect" class="primary">Detect trips</button>
+      </div>
+      <details>
+        <summary>How do I get Timeline.json?</summary>
+        <p>Timeline data lives on your phone. In the Google Maps app open your profile, then <em>Your Timeline</em>, and look for
+          <em>Export Timeline data</em> in its location and privacy settings (on Android it is also under the phone's
+          Settings → Location → Timeline). Menus differ between versions. Copy the exported file to this device.</p>
+      </details>
+    </div>
+    <div class="card">
+      <h3>Without a Timeline</h3>
+      <p>Open a trips file saved here or made with the command-line tool, try the example, or build a year by hand.</p>
+      <div class="row">
+        <label class="btn"><input type="file" id="tripsFile" accept=".json,application/json" hidden>Open trips file</label>
+        <button id="loadExample">Try the example</button>
+        <button id="startEmpty">Start from scratch</button>
+      </div>
+      <button id="resume" hidden>Continue where I left off</button>
+    </div>
+  </div>
+  <p id="startMsg" class="msg" role="status"></p>
+</section>
+
+<section id="edit" hidden>
+  <h2><span class="step">2</span> Edit trips</h2>
+  <p class="muted">Detection is a draft. Fix names, remove trips you do not want, and correct how each stop was reached.
+    Click the map to add a stop to the selected trip; drag a marker to move it.</p>
+  <div class="editor">
+    <div class="panel">
+      <details id="settings">
+        <summary>Titles, length and home</summary>
+        <div class="grid">
+          <label>Title <input id="sTitle" type="text"></label>
+          <label>Big opening text <input id="sIntro" type="text"></label>
+          <label>Opening subtitle <input id="sSub" type="text"></label>
+          <label>Closing headline <input id="sOutro" type="text"></label>
+          <label>Length (seconds) <input id="sDuration" type="number" min="8" max="180" step="1"></label>
+          <label>Home name on map <input id="sHomeName" type="text"></label>
+          <label>Home shown at start <input id="sHomeLabel" type="text"></label>
+          <button id="sHomeMove">Move home: click the map</button>
+        </div>
+      </details>
+      <div id="trips"></div>
+      <div class="row">
+        <button id="addTrip">+ Add trip</button>
+        <button id="saveTrips">Save trips file</button>
+      </div>
+    </div>
+    <div class="mapwrap">
+      <div id="mapHint" class="maphint" hidden></div>
+      <div id="map"></div>
+    </div>
+  </div>
+</section>
+
+<section id="render" hidden>
+  <h2><span class="step">3</span> Preview and create the video</h2>
+  <div class="row">
+    <label>Format
+      <select id="format">
+        <option value="1920x1080">Landscape 1920×1080</option>
+        <option value="1080x1920">Vertical 1080×1920 (Reels, Stories, Shorts)</option>
+        <option value="1280x720">Landscape 1280×720 (faster)</option>
+        <option value="720x1280">Vertical 720×1280 (faster)</option>
+      </select>
+    </label>
+    <button id="buildPreview" class="primary">Update preview</button>
+    <button id="renderBtn" class="primary">Create video</button>
+    <button id="cancelBtn" hidden>Cancel</button>
+  </div>
+  <p id="renderMsg" class="msg" role="status"></p>
+  <progress id="progress" max="1" value="0" hidden></progress>
+  <div id="stage" hidden>
+    <canvas id="canvas" width="1920" height="1080"></canvas>
+    <div class="row scrub">
+      <button id="play" aria-label="Play preview">▶</button>
+      <input id="slider" type="range" min="0" max="1" value="0" step="1" aria-label="Position in video">
+      <span id="time" class="muted"></span>
+    </div>
+  </div>
+  <div id="result" hidden>
+    <h3>Your video</h3>
+    <video id="video" controls playsinline></video>
+    <p><a id="download" class="btn primary" download>Download MP4</a> <span id="resultInfo" class="muted"></span></p>
+  </div>
+</section>
+</main>
+
+<footer id="about">
+  <h2>What leaves your browser</h2>
+  <ul>
+    <li><strong>Your Timeline file: nothing.</strong> It is parsed on this device only.</li>
+    <li><strong>Road routes:</strong> the coordinates of consecutive stops are sent to the public
+      <a href="https://project-osrm.org/">OSRM</a> demo server to get road geometry. Stops detected from a Timeline are snapped to the nearest
+      city centre first; stops you place by clicking are sent as placed.</li>
+    <li><strong>Map tiles and flags:</strong> requested for the areas and countries shown.</li>
+    <li>Your edited trips are kept in this browser's storage so a reload does not lose them.</li>
+  </ul>
+  <p class="muted">Imagery: Sentinel-2 cloudless 2016 by <a href="https://s2maps.eu">EOX IT Services GmbH</a> (CC BY 4.0, contains modified Copernicus
+    Sentinel data 2016). Editing map: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, rendering © EOX.
+    Borders: Natural Earth. Routing: OSRM, © OpenStreetMap contributors. Flags: flagcdn.com. City names: GeoNames (CC BY 4.0).
+    Font: Montserrat (SIL OFL). The attribution line must stay visible in published videos.</p>
+  <p class="muted">Open source, MIT licensed: <a href="https://github.com/Puckoland/travel-anim">github.com/Puckoland/travel-anim</a>.
+    A command-line version with the same trips-file format is in the repository.</p>
+</footer>
+
+<script src="vendor/leaflet/leaflet.js"></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

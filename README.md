@@ -4,7 +4,16 @@ Turns a year of trips into an animated map video: satellite imagery, a route per
 colour, a running km counter, a flag for every country you stop in, and a flash of the country
 each time the route crosses a border.
 
-## Requirements
+## Two ways to use it
+
+- **In the browser:** <https://puckoland.github.io/travel-anim/> – choose your Timeline export, fix the detected
+  trips in a map editor, preview, and download the MP4. Nothing to install, and the Timeline file never leaves
+  your device. Needs a current Chrome, Edge or Safari to create the video file.
+- **On the command line:** the Python tool described below. Better for large or repeated renders.
+
+Both read and write the same trips file, so you can draft in one and render in the other.
+
+## Requirements (command line)
 
 - Python 3.9+ with `Pillow` and `pycairo` (`pip install -r requirements.txt`)
 - `ffmpeg` on the PATH
@@ -108,18 +117,39 @@ Copernicus Sentinel data 2016). Borders: Natural Earth. Routing: OSRM, © OpenSt
 contributors. Flags: flagcdn.com. City names: GeoNames (CC BY 4.0). The attribution line is drawn
 into the video.
 
+## The web page
+
+The page lives in `docs/` and is plain static files: no build step and no server code. To publish it, open the
+repository's **Settings → Pages**, choose **Deploy from a branch**, and select branch `main` with folder `/docs`.
+To try it locally:
+
+```sh
+python3 -m http.server --directory docs 8000    # then open http://localhost:8000
+```
+
+- `docs/js/` is a JavaScript port of the Python tool: `draft.js` (trip detection), `scene.js` (routes, timing,
+  camera), `render.js` (drawing) and `encode.js` (MP4 via the browser's WebCodecs). A change to the look or the
+  timing has to be made in both `travelanim.py` and these files to keep the two outputs the same.
+- `docs/data/` holds country outlines and city names. Rebuild them, and refresh the page's copy of
+  `example-trips.json`, with `tools/build_web_data.py`.
+- `docs/vendor/` and `docs/fonts/` contain third-party files under their own licences, included alongside:
+  Leaflet (BSD-2-Clause), mp4-muxer (MIT) and the Montserrat font (SIL OFL 1.1).
+- Videos are encoded as H.264 where the browser offers it. Browsers without an H.264 encoder fall back to VP9,
+  which some phones and Instagram may not accept; the page says so when that happens.
+
 ## Fair use of the online services
 
-Nothing is bundled with this repository; the tool downloads what it needs from free public
-services and caches it, so a second render of the same trips makes no requests at all. Please
-keep it that way:
+Map imagery, road routes and flags are not bundled; the tool and the web page fetch them from free
+public services and cache what they can. A public web page sends every visitor's requests to
+those same services, so please keep the use light:
 
 - **OSRM demo server** (road routing) is a shared, best-effort service for light use. The tool
   sends at most one request per second, once per leg. For heavy or commercial use, run your own
-  OSRM instance and change `OSRM_URL` at the top of `travelanim.py`.
+  OSRM instance and change `OSRM_URL` in `travelanim.py` and `docs/js/scene.js`.
 - **EOX tile server** (satellite imagery): check EOX's current terms of use before using the
-  tool commercially or at scale. `TILE_URL` can be pointed at any other XYZ tile source; update
-  `ATTRIBUTION` to match.
+  tool commercially or at scale, or before promoting the web page widely. `TILE_URL` can be pointed
+  at any other XYZ tile source; update `ATTRIBUTION` to match (in `travelanim.py` and
+  `docs/js/render.js`).
 - The attribution line must stay visible in published videos (the imagery licence requires it).
 
 ## Your data
@@ -131,5 +161,6 @@ accident.
 
 ## License
 
-MIT, see [LICENSE](LICENSE). This covers the code only; map imagery, borders, routes, flags and
+MIT, see [LICENSE](LICENSE). This covers the project's own code only; the bundled libraries, font
+and data files in `docs/` keep their own licences, and map imagery, borders, routes, flags and
 city names remain under their own terms listed above.

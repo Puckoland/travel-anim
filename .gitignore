@@ -1,9 +1,11 @@
 # personal data: location history, your own trip files and rendered output
-data/
-output/
+/data/
+/output/
 # safety net for the same kinds of file left elsewhere
 *.json
 !example-trips.json
+!docs/example-trips.json
+!docs/data/*.json
 *.mp4
 *.jpg
 *.png
